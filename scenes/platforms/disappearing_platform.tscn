@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/disappearing_platform.gd" id="1_cycle"]
+
+[sub_resource type="StandardMaterial3D" id="Material_cycle"]
+resource_local_to_scene = true
+albedo_color = Color(0.2, 0.95, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_cycle"]
+resource_local_to_scene = true
+material = SubResource("Material_cycle")
+size = Vector3(3, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_cycle"]
+resource_local_to_scene = true
+size = Vector3(3, 0.5, 4)
+
+[node name="DisappearingPlatform" type="StaticBody3D"]
+script = ExtResource("1_cycle")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_cycle")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_cycle")

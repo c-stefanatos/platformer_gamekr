@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/crumbling_platform.gd" id="1_crumble"]
+
+[sub_resource type="StandardMaterial3D" id="Material_crumble"]
+albedo_color = Color(0.78, 0.18, 0.95, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_crumble"]
+resource_local_to_scene = true
+material = SubResource("Material_crumble")
+size = Vector3(3, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_crumble"]
+resource_local_to_scene = true
+size = Vector3(3, 0.5, 4)
+
+[node name="CrumblingPlatform" type="StaticBody3D"]
+script = ExtResource("1_crumble")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_crumble")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_crumble")

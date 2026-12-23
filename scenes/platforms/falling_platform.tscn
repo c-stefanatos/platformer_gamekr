@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/falling_platform.gd" id="1_fall"]
+
+[sub_resource type="StandardMaterial3D" id="Material_fall"]
+albedo_color = Color(0.98, 0.08, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_fall"]
+resource_local_to_scene = true
+material = SubResource("Material_fall")
+size = Vector3(3, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_fall"]
+resource_local_to_scene = true
+size = Vector3(3, 0.5, 4)
+
+[node name="FallingPlatform" type="AnimatableBody3D"]
+sync_to_physics = true
+script = ExtResource("1_fall")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_fall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_fall")

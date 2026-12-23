@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://cxlv6dcyfac40"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/players/player.gd" id="1_player"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_48f12"]
 radius = 0.4
@@ -10,7 +10,7 @@ height = 1.8
 radius = 0.4
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=1361463511]
+[node name="Player" type="CharacterBody3D" unique_id=1361463511 groups=["players"]]
 script = ExtResource("1_player")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1174153436]

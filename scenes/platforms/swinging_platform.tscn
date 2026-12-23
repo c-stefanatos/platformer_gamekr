@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/swinging_platform.gd" id="1_swing"]
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.77, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="Cord"]
+albedo_color = Color(0.95, 0.84, 0.62, 1)
+
+[sub_resource type="BoxMesh" id="Support"]
+material = SubResource("Gold")
+size = Vector3(1, 0.18, 0.28)
+
+[sub_resource type="BoxMesh" id="Rope"]
+material = SubResource("Cord")
+size = Vector3(0.075, 1, 0.075)
+
+[sub_resource type="BoxMesh" id="Deck"]
+resource_local_to_scene = true
+material = SubResource("Gold")
+size = Vector3(4, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="DeckShape"]
+resource_local_to_scene = true
+size = Vector3(4, 0.5, 4)
+
+[node name="SwingingPlatform" type="Node3D"]
+script = ExtResource("1_swing")
+
+[node name="Support" type="MeshInstance3D" parent="."]
+scale = Vector3(4, 1, 1)
+mesh = SubResource("Support")
+
+[node name="LeftRope" type="MeshInstance3D" parent="."]
+position = Vector3(-1.68, -2, 0)
+scale = Vector3(1, 4, 1)
+mesh = SubResource("Rope")
+
+[node name="RightRope" type="MeshInstance3D" parent="."]
+position = Vector3(1.68, -2, 0)
+scale = Vector3(1, 4, 1)
+mesh = SubResource("Rope")
+
+[node name="Deck" type="AnimatableBody3D" parent="."]
+position = Vector3(0, -4.25, 0)
+sync_to_physics = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Deck"]
+mesh = SubResource("Deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("DeckShape")
