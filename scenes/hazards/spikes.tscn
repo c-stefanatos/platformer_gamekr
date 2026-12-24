@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/spikes.gd" id="1_spikes"]
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.95, 0.035, 0.05, 1)
+roughness = 0.45
+
+[node name="Spikes" type="Area3D" groups=["respawn_hazards"]]
+collision_layer = 2
+script = ExtResource("1_spikes")
+
+[node name="Teeth" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Red")

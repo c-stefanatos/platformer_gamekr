@@ -1,19 +1,30 @@
 extends Node3D
 
+@export var ground_material: Material
+
 @onready var player := $Player
+var safe_debug: CanvasLayer
 @onready var spawns: Array[Marker3D] = [
 	$StartArea/Spawn,
 	$MovingPlatforms/Spawn,
-	$VerticalMovement/Spawn,
-	$UnstablePlatforms/Spawn,
-	$ForestTraversal/Spawn,
+	$VerticalExploration/Spawn,
 	$MudCrossing/Spawn,
-	$EndArea/Spawn,
+	$SpikeSection/Spawn,
+	$UnstablePlatforms/Spawn,
+	$ForestCrossing/Spawn,
+	$MixedChallenge/Spawn,
+	$FinalArea/Spawn,
 ]
 
 
 func _ready() -> void:
+	for ground in get_tree().get_nodes_in_group("safe_ground"):
+		if is_ancestor_of(ground) and ground.has_node("MeshInstance3D"):
+			ground.get_node("MeshInstance3D").material_override = ground_material
 	set_process_unhandled_key_input(OS.is_debug_build())
+	if OS.is_debug_build():
+		safe_debug = preload("res://scripts/testing/safe_position_debug.gd").new(player)
+		add_child(safe_debug)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -21,21 +32,31 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not event.pressed or event.echo or event.is_command_or_control_pressed():
 		return
-	var index: int = event.keycode - KEY_1
-	if index < 0 or index >= spawns.size():
-		return
+	match event.keycode:
+		KEY_H:
+			safe_debug.visible = not safe_debug.visible
+		KEY_0:
+			# Keep the original spike shortcut as an alias for section 5.
+			_teleport(4)
+		KEY_K:
+			$Player/LivesComponent.lose_life()
+		KEY_L:
+			$Player/LivesComponent.add_life()
+		KEY_R:
+			$Player/LivesComponent.reset_lives()
+		_:
+			var index: int = event.keycode - KEY_1
+			if event.keycode < KEY_1 or event.keycode > KEY_9:
+				return
+			_teleport(index)
+	get_viewport().set_input_as_handled()
 
+
+func _teleport(index: int) -> void:
 	var destination := spawns[index].global_position
 	destination.z = player.initial_z
-	# Refresh cached floor contact in the clearance above the marker. Otherwise
-	# move_and_slide applies one last tick of the old platform's motion.
-	if player.is_on_floor():
-		player.global_position = destination
-		player.velocity = Vector3.ZERO
-		player.move_and_slide()
 	player.spawn_position = destination
+	player.get_node("RespawnComponent").set_safe_spawn(destination)
 	# The player's reset also signals the camera to snap to the new X position.
 	player.respawn()
-	player.reset_physics_interpolation()
 	$Camera3D.reset_physics_interpolation()
-	get_viewport().set_input_as_handled()

@@ -41,9 +41,15 @@ var suppress_auto_jump := false
 @onready var foot_offset: float = $CollisionShape3D.shape.height * 0.5
 var surface_query := PhysicsPointQueryParameters3D.new()
 var jump_speed_multiplier := 1.0
+var knockback_active := false
+var recovering_steering := false
+var control_lock_remaining := 0.0
+var held_at_respawn: Array[String] = []
 
 
 func _ready() -> void:
+	_block_held_inputs()
+	$DamageComponent.knockback_requested.connect(_apply_knockback)
 	spawn_position = global_position
 	initial_z = global_position.z
 	surface_query.collide_with_areas = true
@@ -61,31 +67,72 @@ func _surface_multipliers() -> Vector2:
 	return factors
 
 
+func _block_held_inputs() -> void:
+	held_at_respawn.clear()
+	for prefix in ["p1_", "p2_"]:
+		for action in ["move_left", "move_right", "move_up", "move_down"]:
+			var binding: String = prefix + action
+			if Input.is_action_pressed(binding):
+				held_at_respawn.append(binding)
+
+
+func _available(binding: String) -> bool:
+	if binding in held_at_respawn:
+		return false
+	if binding.begins_with("p1_"):
+		return input_profile != InputProfile.PLAYER_2
+	return input_profile != InputProfile.PLAYER_1
+
+
 func _strength(action: String) -> float:
 	var strength := 0.0
-	if input_profile != InputProfile.PLAYER_2:
+	if _available("p1_" + action):
 		strength = Input.get_action_strength("p1_" + action)
-	if input_profile != InputProfile.PLAYER_1:
+	if _available("p2_" + action):
 		strength = maxf(strength, Input.get_action_strength("p2_" + action))
 	return strength
 
 
 func _just_pressed(action: String) -> bool:
 	return (
-		(input_profile != InputProfile.PLAYER_2 and Input.is_action_just_pressed("p1_" + action))
-		or (input_profile != InputProfile.PLAYER_1 and Input.is_action_just_pressed("p2_" + action))
+		(_available("p1_" + action) and Input.is_action_just_pressed("p1_" + action))
+		or (_available("p2_" + action) and Input.is_action_just_pressed("p2_" + action))
 	)
 
 
 func _up_released() -> bool:
 	# In single player, releasing one key while holding the other keeps the jump going.
 	return _strength("move_up") == 0.0 and (
-		(input_profile != InputProfile.PLAYER_2 and Input.is_action_just_released("p1_move_up"))
-		or (input_profile != InputProfile.PLAYER_1 and Input.is_action_just_released("p2_move_up"))
+		(_available("p1_move_up") and Input.is_action_just_released("p1_move_up"))
+		or (_available("p2_move_up") and Input.is_action_just_released("p2_move_up"))
 	)
 
 
+func _apply_knockback(impulse: Vector2, lock_duration: float) -> void:
+	ladder = null
+	ladder_exit = Vector3.INF
+	ladder_cooldown = maxf(ladder_cooldown, lock_duration)
+	if is_instance_valid(vine):
+		vine_cooldown = vine.regrab_cooldown
+	vine = null
+	vine_flight = false
+	vine_cooldown = maxf(vine_cooldown, lock_duration)
+	bounce_ascending = false
+	jump_buffer_timer = 0.0
+	coyote_timer = 0.0
+	jump_speed_multiplier = 1.0
+	control_lock_remaining = lock_duration
+	knockback_active = true
+	recovering_steering = true
+	velocity = Vector3(impulse.x, impulse.y, 0.0)
+
+
 func _physics_process(delta: float) -> void:
+	# Keep the two bindings for a direction independent in single-player mode.
+	for i in range(held_at_respawn.size() - 1, -1, -1):
+		var binding := held_at_respawn[i]
+		if not Input.is_action_pressed(binding) or Input.is_action_just_released(binding):
+			held_at_respawn.remove_at(i)
 	ladder_cooldown = maxf(0.0, ladder_cooldown - delta)
 	if _strength("move_up") == 0.0:
 		suppress_auto_jump = false
@@ -95,14 +142,24 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var direction := _strength("move_right") - _strength("move_left")
-	if _handle_ladder(delta, direction):
+	var locked := control_lock_remaining > 0.0
+	control_lock_remaining = maxf(0.0, control_lock_remaining - delta)
+	if is_zero_approx(control_lock_remaining):
+		control_lock_remaining = 0.0
+	if not locked and _handle_ladder(delta, direction):
 		return
 
-	# The landing still counts as floor contact on the first tick of a bounce.
-	var on_floor := is_on_floor() and not bounce_ascending
+	# Floor contact from the previous tick must not cancel an upward impulse.
+	var on_floor := is_on_floor() and not bounce_ascending and not knockback_active
 	var factors := _surface_multipliers() if on_floor else Vector2(jump_speed_multiplier, 1.0)
-	if not vine_flight:
-		velocity.x = direction * movement_speed * factors.x
+	var target_speed := direction * movement_speed * factors.x
+	# A low ceiling can force an early landing. Still ease back into steering.
+	if recovering_steering:
+		if not locked:
+			velocity.x = move_toward(velocity.x, target_speed, 20.0 * delta)
+			recovering_steering = not is_equal_approx(velocity.x, target_speed)
+	elif not vine_flight:
+		velocity.x = target_speed
 	elif direction != 0.0:
 		velocity.x = move_toward(velocity.x, direction * movement_speed, 20.0 * delta)
 	velocity.z = 0.0
@@ -112,13 +169,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		coyote_timer = max(coyote_timer - delta, 0.0)
 
-	if _just_pressed("move_up"):
+	if not locked and _just_pressed("move_up"):
 		jump_buffer_timer = jump_buffer_time
 	else:
 		jump_buffer_timer = max(jump_buffer_timer - delta, 0.0)
 
 	var jump_requested := jump_buffer_timer > 0.0 and coyote_timer > 0.0
-	if auto_jump_enabled and not suppress_auto_jump and _strength("move_up") > 0.0 and on_floor:
+	var can_auto_jump := auto_jump_enabled and not suppress_auto_jump and not locked
+	if can_auto_jump and on_floor and _strength("move_up") > 0.0:
 		jump_requested = true
 
 	if jump_requested:
@@ -135,11 +193,14 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.y = 0.0
 
-	if not vine_flight and not bounce_ascending and velocity.y > 0.0 and _up_released():
+	var normal_jump := not knockback_active and not vine_flight and not bounce_ascending
+	if normal_jump and velocity.y > 0.0 and _up_released():
 		velocity.y *= jump_cut_multiplier
 
 	var falling := velocity.y < 0.0
 	var leave_mode := platform_on_leave
+	if knockback_active:
+		platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING
 	# A descending platform can otherwise cancel the entire jump impulse.
 	if jump_requested and on_floor and get_platform_velocity().y < 0.0:
 		var reach := absf(get_platform_velocity().y) * delta + 0.01
@@ -154,12 +215,18 @@ func _physics_process(delta: float) -> void:
 	if velocity.y <= 0.0:
 		bounce_ascending = false
 	if is_on_floor() and not bounce_ascending:
+		knockback_active = false
 		jump_speed_multiplier = 1.0
 		vine_flight = false
 		_try_bounce(falling)
 
-	if global_position.y < fall_limit:
-		respawn()
+
+func can_record_safe_ground() -> bool:
+	return (
+		is_on_floor() and not is_instance_valid(ladder) and not is_instance_valid(vine)
+		and not bounce_ascending and not vine_flight and not knockback_active
+		and not recovering_steering and control_lock_remaining <= 0.0
+	)
 
 
 func _handle_ladder(delta: float, direction: float) -> bool:
@@ -190,6 +257,8 @@ func _handle_ladder(delta: float, direction: float) -> bool:
 				break
 		if not ladder:
 			return false
+		knockback_active = false
+		recovering_steering = false
 		vine_flight = false
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
@@ -223,6 +292,8 @@ func try_grab_vine(candidate: SwingingVine) -> void:
 	if is_instance_valid(ladder) or is_instance_valid(vine) or is_on_floor() or vine_cooldown > 0.0:
 		return
 	vine = candidate
+	knockback_active = false
+	recovering_steering = false
 	jump_speed_multiplier = 1.0
 	grab_elapsed = 0.0
 	grip_fraction = vine.grip_fraction(global_position)
@@ -291,7 +362,11 @@ func _launch_from(platform: BouncePlatform) -> void:
 	coyote_timer = 0.0
 
 
-func respawn() -> void:
+func respawn(destination: Vector3 = spawn_position) -> void:
+	_block_held_inputs()
+	knockback_active = false
+	recovering_steering = false
+	control_lock_remaining = 0.0
 	ladder_exit = Vector3.INF
 	jump_speed_multiplier = 1.0
 	ladder = null
@@ -299,10 +374,23 @@ func respawn() -> void:
 	suppress_auto_jump = false
 	vine = null
 	vine_flight = false
+	vine_jump_armed = false
+	grab_elapsed = 0.0
+	grab_displacement = Vector3.ZERO
+	grab_relative_velocity = Vector3.ZERO
+	grip_offset = Vector3.ZERO
+	grip_fraction = 1.0
 	vine_cooldown = 0.0
 	bounce_ascending = false
-	global_position = spawn_position
+	destination.z = initial_z
+	global_position = destination
+	# Flush cached platform velocity before it can move us at the new location.
+	if is_on_floor():
+		velocity = Vector3.ZERO
+		move_and_slide()
+		global_position = destination
 	velocity = Vector3.ZERO
 	jump_buffer_timer = 0.0
 	coyote_timer = 0.0
+	reset_physics_interpolation()
 	respawned.emit()

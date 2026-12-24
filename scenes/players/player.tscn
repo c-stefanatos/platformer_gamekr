@@ -1,6 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://cxlv6dcyfac40"]
+[gd_scene load_steps=7 format=3 uid="uid://cxlv6dcyfac40"]
 
 [ext_resource type="Script" path="res://scripts/players/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/components/lives_component.gd" id="2_lives"]
+[ext_resource type="Script" path="res://scripts/components/damage_component.gd" id="3_damage"]
+[ext_resource type="Script" path="res://scripts/components/respawn_component.gd" id="4_respawn"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_48f12"]
 radius = 0.4
@@ -12,6 +15,17 @@ height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=1361463511 groups=["players"]]
 script = ExtResource("1_player")
+
+[node name="LivesComponent" type="Node" parent="."]
+script = ExtResource("2_lives")
+
+[node name="DamageComponent" type="Node" parent="." node_paths=PackedStringArray("lives_component", "player_mesh")]
+script = ExtResource("3_damage")
+lives_component = NodePath("../LivesComponent")
+player_mesh = NodePath("../MeshInstance3D")
+
+[node name="RespawnComponent" type="Node" parent="."]
+script = ExtResource("4_respawn")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1174153436]
 mesh = SubResource("CapsuleMesh_48f12")

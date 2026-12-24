@@ -13,7 +13,7 @@ size = Vector3(4, 0.5, 4)
 resource_local_to_scene = true
 size = Vector3(4, 0.5, 4)
 
-[node name="Platform" type="StaticBody3D"]
+[node name="Platform" type="StaticBody3D" groups=["safe_ground"]]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_platform")
