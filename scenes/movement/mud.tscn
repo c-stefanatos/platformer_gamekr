@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/mud.gd" id="1_mud"]
+
+[sub_resource type="StandardMaterial3D" id="MudBrown"]
+resource_local_to_scene = true
+albedo_color = Color(0.42, 0.19, 0.075, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="MudMesh"]
+resource_local_to_scene = true
+material = SubResource("MudBrown")
+size = Vector3(2.4, 0.08, 3.9)
+
+[sub_resource type="BoxShape3D" id="MudArea"]
+resource_local_to_scene = true
+size = Vector3(2.4, 0.12, 3.9)
+
+[node name="Mud" type="Area3D"]
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_mud")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("MudMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.04, 0)
+shape = SubResource("MudArea")

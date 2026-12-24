@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/ladder.gd" id="1_ladder"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.58, 0.29, 0.105, 1)
+
+[sub_resource type="BoxMesh" id="Rail"]
+material = SubResource("Wood")
+size = Vector3(0.12, 1, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="RungWood"]
+albedo_color = Color(0.82, 0.49, 0.22, 1)
+
+[sub_resource type="BoxShape3D" id="Detection"]
+resource_local_to_scene = true
+size = Vector3(2.4, 4, 1.2)
+
+[node name="Ladder" type="Area3D" groups=["ladders"]]
+collision_layer = 0
+script = ExtResource("1_ladder")
+
+[node name="LeftRail" type="MeshInstance3D" parent="."]
+mesh = SubResource("Rail")
+
+[node name="RightRail" type="MeshInstance3D" parent="."]
+mesh = SubResource("Rail")
+
+[node name="Rungs" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("RungWood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0.4, 2, 0)
+shape = SubResource("Detection")

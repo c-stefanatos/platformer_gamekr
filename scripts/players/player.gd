@@ -4,7 +4,12 @@ signal respawned
 
 const BouncePlatform = preload("res://scripts/platforms/bounce_platform.gd")
 const FallingPlatform = preload("res://scripts/platforms/falling_platform.gd")
+const SwingingVine = preload("res://scripts/movement/swinging_vine.gd")
+const Ladder = preload("res://scripts/movement/ladder.gd")
 
+enum InputProfile { SINGLE_PLAYER, PLAYER_1, PLAYER_2 }
+
+@export var input_profile := InputProfile.SINGLE_PLAYER
 @export var movement_speed: float = 5.0
 @export var jump_velocity: float = 6.0
 @export var fall_limit: float = -10.0
@@ -20,36 +25,105 @@ var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
 var bounce_ascending := false
 var floor_probe := KinematicCollision3D.new()
+var vine: SwingingVine
+var vine_cooldown := 0.0
+var vine_jump_armed := false
+var vine_flight := false
+var grip_fraction := 1.0
+var grip_offset := Vector3.ZERO
+var grab_elapsed := 0.0
+var grab_displacement := Vector3.ZERO
+var grab_relative_velocity := Vector3.ZERO
+var ladder: Ladder
+var ladder_exit := Vector3.INF
+var ladder_cooldown := 0.0
+var suppress_auto_jump := false
+@onready var foot_offset: float = $CollisionShape3D.shape.height * 0.5
+var surface_query := PhysicsPointQueryParameters3D.new()
+var jump_speed_multiplier := 1.0
 
 
 func _ready() -> void:
 	spawn_position = global_position
 	initial_z = global_position.z
+	surface_query.collide_with_areas = true
+	surface_query.collide_with_bodies = false
+
+
+func _surface_multipliers() -> Vector2:
+	# Only sample grounded feet. Airborne movement uses the takeoff speed factor.
+	surface_query.position = global_position - Vector3.UP * foot_offset
+	var factors := Vector2.ONE
+	for hit in get_world_3d().direct_space_state.intersect_point(surface_query):
+		if hit.collider.has_method("surface_multipliers"):
+			var surface: Vector2 = hit.collider.surface_multipliers()
+			factors = factors.min(surface)
+	return factors
+
+
+func _strength(action: String) -> float:
+	var strength := 0.0
+	if input_profile != InputProfile.PLAYER_2:
+		strength = Input.get_action_strength("p1_" + action)
+	if input_profile != InputProfile.PLAYER_1:
+		strength = maxf(strength, Input.get_action_strength("p2_" + action))
+	return strength
+
+
+func _just_pressed(action: String) -> bool:
+	return (
+		(input_profile != InputProfile.PLAYER_2 and Input.is_action_just_pressed("p1_" + action))
+		or (input_profile != InputProfile.PLAYER_1 and Input.is_action_just_pressed("p2_" + action))
+	)
+
+
+func _up_released() -> bool:
+	# In single player, releasing one key while holding the other keeps the jump going.
+	return _strength("move_up") == 0.0 and (
+		(input_profile != InputProfile.PLAYER_2 and Input.is_action_just_released("p1_move_up"))
+		or (input_profile != InputProfile.PLAYER_1 and Input.is_action_just_released("p2_move_up"))
+	)
 
 
 func _physics_process(delta: float) -> void:
-	var direction := Input.get_axis("move_left", "move_right")
-	velocity.x = direction * movement_speed
-	velocity.z = 0.0
+	ladder_cooldown = maxf(0.0, ladder_cooldown - delta)
+	if _strength("move_up") == 0.0:
+		suppress_auto_jump = false
+	vine_cooldown = maxf(0.0, vine_cooldown - delta)
+	if is_instance_valid(vine):
+		_ride_vine(delta)
+		return
+
+	var direction := _strength("move_right") - _strength("move_left")
+	if _handle_ladder(delta, direction):
+		return
 
 	# The landing still counts as floor contact on the first tick of a bounce.
 	var on_floor := is_on_floor() and not bounce_ascending
+	var factors := _surface_multipliers() if on_floor else Vector2(jump_speed_multiplier, 1.0)
+	if not vine_flight:
+		velocity.x = direction * movement_speed * factors.x
+	elif direction != 0.0:
+		velocity.x = move_toward(velocity.x, direction * movement_speed, 20.0 * delta)
+	velocity.z = 0.0
+
 	if on_floor:
 		coyote_timer = coyote_time
 	else:
 		coyote_timer = max(coyote_timer - delta, 0.0)
 
-	if Input.is_action_just_pressed("jump"):
+	if _just_pressed("move_up"):
 		jump_buffer_timer = jump_buffer_time
 	else:
 		jump_buffer_timer = max(jump_buffer_timer - delta, 0.0)
 
 	var jump_requested := jump_buffer_timer > 0.0 and coyote_timer > 0.0
-	if auto_jump_enabled and Input.is_action_pressed("jump") and on_floor:
+	if auto_jump_enabled and not suppress_auto_jump and _strength("move_up") > 0.0 and on_floor:
 		jump_requested = true
 
 	if jump_requested:
-		velocity.y = jump_velocity
+		jump_speed_multiplier = factors.x
+		velocity.y = jump_velocity * factors.y
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
 	else:
@@ -61,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.y = 0.0
 
-	if not bounce_ascending and Input.is_action_just_released("jump") and velocity.y > 0.0:
+	if not vine_flight and not bounce_ascending and velocity.y > 0.0 and _up_released():
 		velocity.y *= jump_cut_multiplier
 
 	var falling := velocity.y < 0.0
@@ -80,10 +154,116 @@ func _physics_process(delta: float) -> void:
 	if velocity.y <= 0.0:
 		bounce_ascending = false
 	if is_on_floor() and not bounce_ascending:
+		jump_speed_multiplier = 1.0
+		vine_flight = false
 		_try_bounce(falling)
 
 	if global_position.y < fall_limit:
 		respawn()
+
+
+func _handle_ladder(delta: float, direction: float) -> bool:
+	var vertical := _strength("move_up") - _strength("move_down")
+	var feet := global_position - Vector3.UP * foot_offset
+	if is_instance_valid(ladder) and ladder_exit.is_finite():
+		# Finish stepping off even if Up was released at the last rung.
+		var motion := global_position.move_toward(ladder_exit, movement_speed * delta) - global_position
+		if move_and_collide(motion):
+			ladder_exit = Vector3.INF
+		elif global_position.is_equal_approx(ladder_exit):
+			ladder_exit = Vector3.INF
+			ladder = null
+			suppress_auto_jump = _strength("move_up") > 0.0
+			apply_floor_snap()
+		return true
+	if not is_instance_valid(ladder):
+		ladder_exit = Vector3.INF
+		if ladder_cooldown > 0.0 or vertical == 0.0 or bounce_ascending:
+			return false
+		if not _just_pressed("move_up" if vertical > 0 else "move_down"):
+			return false
+		for node in get_tree().get_nodes_in_group("ladders"):
+			var candidate := node as Ladder
+			if candidate and candidate.overlaps_body(self) and candidate.can_enter(feet, vertical):
+				ladder = candidate
+				jump_speed_multiplier = 1.0
+				break
+		if not ladder:
+			return false
+		vine_flight = false
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+	elif direction != 0.0 and _just_pressed("move_up"):
+		ladder = null
+		ladder_cooldown = 0.3
+		velocity = Vector3(direction * movement_speed, jump_velocity, 0)
+		move_and_slide()
+		global_position.z = initial_z
+		return true
+
+	velocity = Vector3.ZERO
+	if vertical == 0.0:
+		return true
+
+	var bottom := ladder.global_position
+	var top := bottom.y + ladder.ladder_height
+	var step := ladder.climb_speed * delta
+	feet.x = move_toward(feet.x, bottom.x, movement_speed * delta)
+	if is_equal_approx(feet.x, bottom.x):
+		feet.y = clampf(feet.y + vertical * step, bottom.y, top)
+		if is_equal_approx(feet.y, bottom.y) and vertical < 0:
+			ladder = null
+	global_position = Vector3(feet.x, feet.y + foot_offset, initial_z)
+	if vertical > 0 and is_equal_approx(feet.y, top):
+		ladder_exit = ladder.find_landing(self, $CollisionShape3D.shape.radius)
+	return true
+
+
+func try_grab_vine(candidate: SwingingVine) -> void:
+	if is_instance_valid(ladder) or is_instance_valid(vine) or is_on_floor() or vine_cooldown > 0.0:
+		return
+	vine = candidate
+	jump_speed_multiplier = 1.0
+	grab_elapsed = 0.0
+	grip_fraction = vine.grip_fraction(global_position)
+	var separation := global_position - vine.grip_position(grip_fraction)
+	separation.z = 0.0
+	# Keep the grip within the capsule without dragging its center across the stem.
+	grip_offset = separation.limit_length(0.35)
+	grab_displacement = separation - grip_offset
+	grab_relative_velocity = velocity - vine.tip_velocity * grip_fraction
+	vine_jump_armed = _strength("move_up") == 0.0
+	vine_flight = false
+	bounce_ascending = false
+	jump_buffer_timer = 0.0
+	coyote_timer = 0.0
+
+
+func _ride_vine(delta: float) -> void:
+	var target := vine.grip_position(grip_fraction) + grip_offset
+	var duration := vine.grab_transition_duration
+	if grab_elapsed < duration:
+		grab_elapsed = minf(grab_elapsed + delta, duration)
+		var t := grab_elapsed / duration
+		# Cubic Hermite in the moving grip's frame. Both offset and relative
+		# velocity reach zero at the end, with no trailing follow error.
+		var tangent := (grab_relative_velocity * duration).limit_length(1.5)
+		target += (1.0 - t) * (1.0 - t) * ((1.0 + 2.0 * t) * grab_displacement + t * tangent)
+	target.z = initial_z
+	velocity = (target - global_position) / delta
+	global_position = target
+	var jump_off := vine_jump_armed and _just_pressed("move_up")
+	if _strength("move_up") == 0.0:
+		vine_jump_armed = true
+	var drop := _just_pressed("move_down")
+	if not drop and not jump_off:
+		return
+	velocity = vine.tip_velocity * vine.momentum_multiplier
+	if not drop:
+		velocity.y += vine.release_jump_strength
+	vine_cooldown = vine.regrab_cooldown
+	vine_flight = true
+	vine = null
 
 
 func _try_bounce(falling: bool) -> void:
@@ -112,6 +292,14 @@ func _launch_from(platform: BouncePlatform) -> void:
 
 
 func respawn() -> void:
+	ladder_exit = Vector3.INF
+	jump_speed_multiplier = 1.0
+	ladder = null
+	ladder_cooldown = 0.0
+	suppress_auto_jump = false
+	vine = null
+	vine_flight = false
+	vine_cooldown = 0.0
 	bounce_ascending = false
 	global_position = spawn_position
 	velocity = Vector3.ZERO

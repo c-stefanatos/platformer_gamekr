@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/swinging_vine.gd" id="1_vine"]
+
+[sub_resource type="StandardMaterial3D" id="Green"]
+albedo_color = Color(0.05, 0.68, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="Lime"]
+albedo_color = Color(0.52, 0.98, 0.14, 1)
+
+[sub_resource type="CylinderMesh" id="Stem"]
+material = SubResource("Green")
+top_radius = 0.085
+bottom_radius = 0.065
+height = 1.0
+
+[sub_resource type="SphereMesh" id="Grip"]
+material = SubResource("Lime")
+radius = 0.22
+height = 0.44
+
+[sub_resource type="SphereShape3D" id="Reach"]
+radius = 0.7
+
+[node name="SwingingVine" type="Node3D"]
+process_physics_priority = -10
+script = ExtResource("1_vine")
+
+[node name="Pivot" type="MeshInstance3D" parent="."]
+mesh = SubResource("Grip")
+
+[node name="Vine" type="MeshInstance3D" parent="."]
+position = Vector3(0, -2, 0)
+scale = Vector3(1, 4, 1)
+mesh = SubResource("Stem")
+
+[node name="GrabArea" type="Area3D" parent="."]
+position = Vector3(0, -4, 0)
+collision_layer = 0
+
+[node name="Grip" type="MeshInstance3D" parent="GrabArea"]
+mesh = SubResource("Grip")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GrabArea"]
+shape = SubResource("Reach")

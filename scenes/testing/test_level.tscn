@@ -9,135 +9,163 @@
 [ext_resource type="PackedScene" path="res://scenes/platforms/disappearing_platform.tscn" id="7_cycle"]
 [ext_resource type="PackedScene" path="res://scenes/platforms/swinging_platform.tscn" id="8_swing"]
 [ext_resource type="PackedScene" path="res://scenes/platforms/falling_platform.tscn" id="9_fall"]
+[ext_resource type="PackedScene" path="res://scenes/movement/swinging_vine.tscn" id="10_vine"]
+[ext_resource type="PackedScene" path="res://scenes/movement/ladder.tscn" id="11_ladder"]
+[ext_resource type="PackedScene" path="res://scenes/movement/mud.tscn" id="12_mud"]
+[ext_resource type="Script" path="res://scripts/testing/test_level.gd" id="13_test"]
 
 [node name="TestLevel" type="Node3D" unique_id=398407486]
+script = ExtResource("13_test")
 
-[node name="GroundSections" type="Node3D" parent="." unique_id=2139218483]
+[node name="StartArea" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
 
-[node name="StartArea" type="Node3D" parent="GroundSections" unique_id=1452878561]
+[node name="Spawn" type="Marker3D" parent="StartArea"]
+position = Vector3(0, 1.25, 0)
 
-[node name="StartPlatform" parent="GroundSections/StartArea" unique_id=613482994 instance=ExtResource("3_platform")]
-transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 0)
+[node name="Start" parent="StartArea" instance=ExtResource("3_platform")]
+position = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1, 1)
 
-[node name="GroundSection01" type="Node3D" parent="GroundSections" unique_id=919259517]
+[node name="Step" parent="StartArea" instance=ExtResource("3_platform")]
+position = Vector3(5.5, 0.65, 0)
+scale = Vector3(0.75, 1, 1)
 
-[node name="Platform01" parent="GroundSections/GroundSection01" unique_id=837898777 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 0)
+[node name="MovingPlatforms" type="Node3D" parent="."]
+position = Vector3(10, 0, 0)
 
-[node name="GroundSection02" type="Node3D" parent="GroundSections" unique_id=1897997449]
+[node name="Spawn" type="Marker3D" parent="MovingPlatforms"]
+position = Vector3(0, 1.25, 0)
 
-[node name="Platform02" parent="GroundSections/GroundSection02" unique_id=1466392795 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+[node name="Launch" parent="MovingPlatforms" instance=ExtResource("3_platform")]
+position = Vector3(0, 0, 0)
 
-[node name="GroundObstacles" type="Node3D" parent="." unique_id=1237168427]
+[node name="Horizontal" parent="MovingPlatforms" instance=ExtResource("4_moving")]
+position = Vector3(5, 0, 0)
+movement_offset = Vector2(2, 0)
 
-[node name="Obstacle01" parent="GroundObstacles" unique_id=436966697 instance=ExtResource("3_platform")]
-transform = Transform3D(0.25, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.5, 0)
-
-[node name="Obstacle02" parent="GroundObstacles" unique_id=1731008282 instance=ExtResource("3_platform")]
-transform = Transform3D(0.25, 0, 0, 0, 2, 0, 0, 0, 1, -1, 0.75, 0)
-
-[node name="ElevatedPlatforms" type="Node3D" parent="." unique_id=1153516720]
-
-[node name="ElevatedPlatform01" parent="ElevatedPlatforms" unique_id=1232558555 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.75, 0)
-
-[node name="ElevatedPlatform02" parent="ElevatedPlatforms" unique_id=676465308 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.5, 0)
-
-[node name="ElevatedPlatform03" parent="ElevatedPlatforms" unique_id=178870738 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 2.25, 0)
-
-[node name="FinalPlatform" type="Node3D" parent="." unique_id=2075138500]
-
-[node name="Platform" parent="FinalPlatform" unique_id=763562937 instance=ExtResource("3_platform")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3, 0)
-
-[node name="MovingPlatforms" type="Node3D" parent="." unique_id=819851029]
-
-[node name="HorizontalPlatform" parent="MovingPlatforms" unique_id=321259213 instance=ExtResource("4_moving")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, 0)
-
-[node name="VerticalPlatform" parent="MovingPlatforms" unique_id=84242029 instance=ExtResource("4_moving")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 0)
-movement_offset = Vector2(0, 3)
+[node name="Vertical" parent="MovingPlatforms" instance=ExtResource("4_moving")]
+position = Vector3(12, 0, 0)
+movement_offset = Vector2(0, 1.5)
 movement_speed = 1.5
 
-[node name="DiagonalPlatform" parent="MovingPlatforms" unique_id=55247188 instance=ExtResource("4_moving")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 3, 0)
-movement_offset = Vector2(-4, -3)
+[node name="Diagonal" parent="MovingPlatforms" instance=ExtResource("4_moving")]
+position = Vector3(17, 1.25, 0)
+movement_offset = Vector2(2, -1.25)
 
-[node name="BouncePlatforms" type="Node3D" parent="." unique_id=1912306294]
+[node name="VerticalMovement" type="Node3D" parent="."]
+position = Vector3(34, 0, 0)
 
-[node name="Ground" parent="BouncePlatforms" unique_id=1785239354 instance=ExtResource("3_platform")]
-transform = Transform3D(4.5, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 0)
+[node name="Spawn" type="Marker3D" parent="VerticalMovement"]
+position = Vector3(0, 1.25, 0)
 
-[node name="HighLedge" parent="BouncePlatforms" unique_id=77660197 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 3.5, 0)
+[node name="Runway" parent="VerticalMovement" instance=ExtResource("3_platform")]
+position = Vector3(2, 0, 0)
+scale = Vector3(2, 1, 1)
 
-[node name="BouncePlatform01" parent="BouncePlatforms" unique_id=855842288 instance=ExtResource("5_bounce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.25, 0)
+[node name="BouncePad" parent="VerticalMovement" instance=ExtResource("5_bounce")]
+position = Vector3(2, 0.25, 0)
 bounce_strength = 9.0
 
-[node name="BouncePlatform02" parent="BouncePlatforms" unique_id=1020552630 instance=ExtResource("5_bounce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0.25, 0)
-bounce_strength = 10.0
+[node name="HighLedge" parent="VerticalMovement" instance=ExtResource("3_platform")]
+position = Vector3(7, 2.8, 0)
+scale = Vector3(1.125, 1, 1)
 
-[node name="CrumblingCrossing" type="Node3D" parent="." unique_id=559199960]
+[node name="Ladder" parent="VerticalMovement" instance=ExtResource("11_ladder")]
+position = Vector3(8.5, 3.05, 0)
+ladder_height = 2.25
 
-[node name="CrumblingPlatform01" parent="CrumblingCrossing" unique_id=404520547 instance=ExtResource("6_crumble")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 0)
+[node name="UnstablePlatforms" type="Node3D" parent="."]
+position = Vector3(45.5, 0, 0)
 
-[node name="CrumblingPlatform02" parent="CrumblingCrossing" unique_id=373223575 instance=ExtResource("6_crumble")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, 0)
+[node name="Spawn" type="Marker3D" parent="UnstablePlatforms"]
+position = Vector3(0, 6.3, 0)
 
-[node name="CrumblingPlatform03" parent="CrumblingCrossing" unique_id=620101202 instance=ExtResource("6_crumble")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 0, 0)
+[node name="Landing" parent="UnstablePlatforms" instance=ExtResource("3_platform")]
+position = Vector3(0, 5.05, 0)
+scale = Vector3(1.125, 1, 1)
 
-[node name="SafePlatform" parent="CrumblingCrossing" unique_id=651143715 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, 0, 0)
+[node name="Crumbling" parent="UnstablePlatforms" instance=ExtResource("6_crumble")]
+position = Vector3(5.5, 3.8, 0)
+collapse_delay = 1.4
 
-[node name="DisappearingCrossing" type="Node3D" parent="." unique_id=703576210]
+[node name="Disappearing" parent="UnstablePlatforms" instance=ExtResource("7_cycle")]
+position = Vector3(11, 2.55, 0)
+visible_duration = 4.0
+invisible_duration = 1.25
 
-[node name="DisappearingPlatform01" parent="DisappearingCrossing" unique_id=1335621459 instance=ExtResource("7_cycle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, 0)
+[node name="Falling" parent="UnstablePlatforms" instance=ExtResource("9_fall")]
+position = Vector3(16.5, 1.25, 0)
+fall_delay = 0.8
 
-[node name="DisappearingPlatform02" parent="DisappearingCrossing" unique_id=1777863129 instance=ExtResource("7_cycle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
-cycle_offset = 1.1
+[node name="ForestTraversal" type="Node3D" parent="."]
+position = Vector3(67.5, 0, 0)
 
-[node name="DisappearingPlatform03" parent="DisappearingCrossing" unique_id=896318332 instance=ExtResource("7_cycle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 0, 0)
-cycle_offset = 2.2
+[node name="Spawn" type="Marker3D" parent="ForestTraversal"]
+position = Vector3(0, 1.25, 0)
 
-[node name="SafePlatform" parent="DisappearingCrossing" unique_id=744424468 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, 0, 0)
+[node name="Bank" parent="ForestTraversal" instance=ExtResource("3_platform")]
+position = Vector3(0, 0, 0)
 
-[node name="SwingingCrossing" type="Node3D" parent="." unique_id=472385285]
-
-[node name="SwingingPlatform01" parent="SwingingCrossing" unique_id=1079441521 instance=ExtResource("8_swing")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4.25, 0)
+[node name="Swing" parent="ForestTraversal" instance=ExtResource("8_swing")]
+position = Vector3(7, 4.25, 0)
 phase_offset = 2.0
 
-[node name="SwingingPlatform02" parent="SwingingCrossing" unique_id=1948034072 instance=ExtResource("8_swing")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.5, 4.25, 0)
+[node name="VineLaunch" parent="ForestTraversal" instance=ExtResource("3_platform")]
+position = Vector3(14, 0, 0)
 
-[node name="SafePlatform" parent="SwingingCrossing" unique_id=79278107 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113, 0, 0)
+[node name="Vine01" parent="ForestTraversal" instance=ExtResource("10_vine")]
+position = Vector3(21, 6, 0)
+swing_period = 5.2
+phase_offset = 2.6
+momentum_multiplier = 1.6
 
-[node name="FallingCrossing" type="Node3D" parent="." unique_id=814714509]
+[node name="Vine02" parent="ForestTraversal" instance=ExtResource("10_vine")]
+position = Vector3(30, 6, 0)
+swing_period = 5.2
+momentum_multiplier = 1.6
 
-[node name="FallingPlatform01" parent="FallingCrossing" unique_id=1382029645 instance=ExtResource("9_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.5, 0, 0)
+[node name="MudCrossing" type="Node3D" parent="."]
+position = Vector3(104, 0, 0)
 
-[node name="FallingPlatform02" parent="FallingCrossing" unique_id=788066529 instance=ExtResource("9_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124, 0, 0)
+[node name="Spawn" type="Marker3D" parent="MudCrossing"]
+position = Vector3(0, 2, 0)
 
-[node name="FallingPlatform03" parent="FallingCrossing" unique_id=518058396 instance=ExtResource("9_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 129.5, 0, 0)
+[node name="Bank" parent="MudCrossing" instance=ExtResource("3_platform")]
+position = Vector3(0, 0.75, 0)
 
-[node name="SafePlatform" parent="FallingCrossing" unique_id=328911278 instance=ExtResource("3_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 0, 0)
+[node name="Bed" parent="MudCrossing" instance=ExtResource("3_platform")]
+position = Vector3(10, -0.65, 0)
+scale = Vector3(4, 1, 1)
+
+[node name="LightMud" parent="MudCrossing" instance=ExtResource("12_mud")]
+position = Vector3(10, -0.4, 0)
+speed_multiplier = 0.4
+jump_multiplier = 0.5
+mud_color = Color(0.69, 0.43, 0.23, 1)
+mud_size = Vector3(10, 0.1, 3.9)
+
+[node name="SteppingStone01" parent="MudCrossing" instance=ExtResource("3_platform")]
+position = Vector3(6, 2, 0)
+scale = Vector3(0.625, 1, 1)
+
+[node name="SteppingStone02" parent="MudCrossing" instance=ExtResource("3_platform")]
+position = Vector3(10, 2.65, 0)
+scale = Vector3(0.625, 1, 1)
+
+[node name="SteppingStone03" parent="MudCrossing" instance=ExtResource("3_platform")]
+position = Vector3(14, 2, 0)
+scale = Vector3(0.625, 1, 1)
+
+[node name="EndArea" type="Node3D" parent="."]
+position = Vector3(126, 0, 0)
+
+[node name="Spawn" type="Marker3D" parent="EndArea"]
+position = Vector3(0, 1.25, 0)
+
+[node name="PracticeGround" parent="EndArea" instance=ExtResource("3_platform")]
+position = Vector3(2, 0, 0)
+scale = Vector3(3, 1, 1)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1848319496]
 transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
@@ -151,4 +179,4 @@ script = ExtResource("2_camera_follow")
 target = NodePath("../Player")
 
 [node name="Player" parent="." unique_id=1361463511 instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
