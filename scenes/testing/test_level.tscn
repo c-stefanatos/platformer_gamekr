@@ -17,6 +17,22 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="15_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/death_zone.tscn" id="16_zone"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="17_game_over"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/rolling_log_spawner.tscn" id="18_logs"]
+
+[ext_resource type="PackedScene" path="res://scenes/hazards/falling_object.tscn" id="19_rock"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/retractable_spikes.tscn" id="20_trap"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/swinging_hazard.tscn" id="21_pendulum"]
+
+[sub_resource type="StandardMaterial3D" id="Ice"]
+albedo_color = Color(0.55, 0.88, 1, 1)
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="Icicle"]
+material = SubResource("Ice")
+top_radius = 0.65
+bottom_radius = 0.0
+height = 2.0
+radial_segments = 8
 
 [sub_resource type="Environment" id="Environment_Glade"]
 background_mode = 1
@@ -302,6 +318,86 @@ position = Vector3(8, 1.25, 0)
 [node name="Meadow" parent="FinalArea" instance=ExtResource("3_platform")]
 position = Vector3(9.75, 0, 0)
 scale = Vector3(4.875, 1, 1)
+
+[node name="RollingLogs" type="Node3D" parent="."]
+position = Vector3(183, 0, 0)
+
+[node name="Spawn" type="Marker3D" parent="RollingLogs"]
+position = Vector3(-2, 1.25, 0)
+
+[node name="LogGap" parent="RollingLogs" instance=ExtResource("16_zone")]
+position = Vector3(2, -7.5, 0)
+zone_size = Vector3(4, 2, 6)
+
+[node name="Runway" parent="RollingLogs" instance=ExtResource("3_platform")]
+position = Vector3(15, 0, 0)
+scale = Vector3(5.5, 1, 1)
+
+[node name="DownhillRun" parent="RollingLogs" instance=ExtResource("18_logs")]
+position = Vector3(25.5, 0.7, 0)
+movement_mode = 1
+initial_delay = 0.25
+spawn_interval = 9.0
+activation_distance = 31.0
+
+[node name="FallingObjects" type="Node3D" parent="."]
+position = Vector3(209, 0, 0)
+
+[node name="Spawn" type="Marker3D" parent="FallingObjects"]
+position = Vector3(3, 1.25, 0)
+
+[node name="Trail" parent="FallingObjects" instance=ExtResource("3_platform")]
+position = Vector3(14, 0, 0)
+scale = Vector3(7, 1, 1)
+
+[node name="FallingRock" parent="FallingObjects" instance=ExtResource("19_rock")]
+position = Vector3(7, 6, 0)
+appearance_mode = 1
+
+[node name="Ceiling" parent="FallingObjects" instance=ExtResource("3_platform")]
+position = Vector3(15, 7.5, 0)
+scale = Vector3(0.875, 1, 1)
+
+[node name="FallingIcicle" parent="FallingObjects" instance=ExtResource("19_rock")]
+position = Vector3(15, 6.5, 0)
+activation_mode = 1
+mesh_override = SubResource("Icicle")
+object_radius = 0.75
+initial_delay = 2.0
+interval = 6.0
+
+[node name="RetractableSpikes" type="Node3D" parent="."]
+position = Vector3(237, 0, 0)
+
+[node name="Spawn" type="Marker3D" parent="RetractableSpikes"]
+position = Vector3(2, 1.25, 0)
+
+[node name="Trail" parent="RetractableSpikes" instance=ExtResource("3_platform")]
+position = Vector3(10, 0, 0)
+scale = Vector3(5, 1, 1)
+
+[node name="Periodic" parent="RetractableSpikes" instance=ExtResource("20_trap")]
+position = Vector3(6, 0.25, 0)
+
+[node name="Proximity" parent="RetractableSpikes" instance=ExtResource("20_trap")]
+position = Vector3(14, 0.25, 0)
+activation_mode = 1
+spike_count = 4
+trap_width = 2.4
+
+[node name="SwingingHazards" type="Node3D" parent="."]
+position = Vector3(257, 0, 0)
+
+[node name="Spawn" type="Marker3D" parent="SwingingHazards"]
+position = Vector3(3, 1.25, 0)
+
+[node name="Clearing" parent="SwingingHazards" instance=ExtResource("3_platform")]
+position = Vector3(8, 0, 0)
+scale = Vector3(4, 1, 1)
+
+[node name="Pendulum" parent="SwingingHazards" instance=ExtResource("21_pendulum")]
+position = Vector3(8, 6.15, 0)
+swing_period = 4.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1848319496]
 transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)

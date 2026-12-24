@@ -5,6 +5,7 @@ signal respawned
 const BouncePlatform = preload("res://scripts/platforms/bounce_platform.gd")
 const FallingPlatform = preload("res://scripts/platforms/falling_platform.gd")
 const SwingingVine = preload("res://scripts/movement/swinging_vine.gd")
+const EXIT_BRAKE_TIME := 0.36
 const Ladder = preload("res://scripts/movement/ladder.gd")
 
 enum InputProfile { SINGLE_PLAYER, PLAYER_1, PLAYER_2 }
@@ -18,6 +19,8 @@ enum InputProfile { SINGLE_PLAYER, PLAYER_1, PLAYER_2 }
 @export var coyote_time: float = 0.12
 @export var fall_gravity_multiplier: float = 1.5
 @export var jump_cut_multiplier: float = 0.5
+## Briefly ignore inward movement held through a hazard's targeted knockback.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var post_knockback_input_duration := 0.5
 
 var initial_z: float
 var spawn_position: Vector3
@@ -42,9 +45,15 @@ var suppress_auto_jump := false
 var surface_query := PhysicsPointQueryParameters3D.new()
 var jump_speed_multiplier := 1.0
 var knockback_active := false
+# Only hazards with a validated exit request distance-based steering lock.
+var knockback_target_x := INF
+var exit_velocity_x := 0.0
+var exit_time_left := 0.0
 var recovering_steering := false
 var control_lock_remaining := 0.0
-var held_at_respawn: Array[String] = []
+var blocked_until_release: Array[String] = []
+var held_inward: Array[String] = []
+var inward_time_left := 0.0
 
 
 func _ready() -> void:
@@ -68,16 +77,16 @@ func _surface_multipliers() -> Vector2:
 
 
 func _block_held_inputs() -> void:
-	held_at_respawn.clear()
+	blocked_until_release.clear()
 	for prefix in ["p1_", "p2_"]:
 		for action in ["move_left", "move_right", "move_up", "move_down"]:
 			var binding: String = prefix + action
 			if Input.is_action_pressed(binding):
-				held_at_respawn.append(binding)
+				blocked_until_release.append(binding)
 
 
 func _available(binding: String) -> bool:
-	if binding in held_at_respawn:
+	if binding in blocked_until_release or binding in held_inward:
 		return false
 	if binding.begins_with("p1_"):
 		return input_profile != InputProfile.PLAYER_2
@@ -109,6 +118,8 @@ func _up_released() -> bool:
 
 
 func _apply_knockback(impulse: Vector2, lock_duration: float) -> void:
+	knockback_target_x = INF
+	held_inward.clear()
 	ladder = null
 	ladder_exit = Vector3.INF
 	ladder_cooldown = maxf(ladder_cooldown, lock_duration)
@@ -127,12 +138,54 @@ func _apply_knockback(impulse: Vector2, lock_duration: float) -> void:
 	velocity = Vector3(impulse.x, impulse.y, 0.0)
 
 
-func _physics_process(delta: float) -> void:
-	# Keep the two bindings for a direction independent in single-player mode.
-	for i in range(held_at_respawn.size() - 1, -1, -1):
-		var binding := held_at_respawn[i]
+# Called after the damage signal supplies the launch impulse.
+func begin_knockback_exit(target_x: float) -> void:
+	knockback_target_x = target_x
+	exit_velocity_x = velocity.x
+	# Only keys held continuously from impact qualify for the short restriction.
+	var inward := "move_left" if exit_velocity_x > 0.0 else "move_right"
+	for prefix in ["p1_", "p2_"]:
+		var binding: String = prefix + inward
+		if _available(binding) and Input.is_action_pressed(binding):
+			held_inward.append(binding)
+	# Constant speed followed by a linear brake adds half the braking time.
+	var travel_time := absf(target_x - global_position.x) / maxf(absf(exit_velocity_x), 0.01)
+	exit_time_left = clampf(travel_time + EXIT_BRAKE_TIME * 0.5 + 0.25, 0.5, 2.0)
+
+
+func _exit_speed(delta: float) -> float:
+	var distance := absf(knockback_target_x - global_position.x)
+	# Brake from the launch speed so slide contacts cannot compound the slowdown.
+	var speed := absf(exit_velocity_x)
+	var braking_speed := sqrt(2.0 * (speed / EXIT_BRAKE_TIME) * distance)
+	return signf(exit_velocity_x) * minf(minf(speed, braking_speed), distance / delta)
+
+
+func _check_knockback_exit(delta: float) -> void:
+	exit_time_left -= delta
+	var side := signf(exit_velocity_x)
+	var reached := (knockback_target_x - global_position.x) * side <= 0.0001
+	if not reached and not is_on_wall() and exit_time_left > 0.0:
+		return
+
+	inward_time_left = post_knockback_input_duration if reached else 0.0
+	if inward_time_left <= 0.0:
+		held_inward.clear()
+	knockback_target_x = INF
+	control_lock_remaining = 0.0
+	recovering_steering = false
+
+
+func _remove_released(bindings: Array[String]) -> void:
+	for i in range(bindings.size() - 1, -1, -1):
+		var binding := bindings[i]
 		if not Input.is_action_pressed(binding) or Input.is_action_just_released(binding):
-			held_at_respawn.remove_at(i)
+			bindings.remove_at(i)
+
+
+func _physics_process(delta: float) -> void:
+	_remove_released(blocked_until_release)
+	_remove_released(held_inward)
 	ladder_cooldown = maxf(0.0, ladder_cooldown - delta)
 	if _strength("move_up") == 0.0:
 		suppress_auto_jump = false
@@ -142,7 +195,12 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var direction := _strength("move_right") - _strength("move_left")
-	var locked := control_lock_remaining > 0.0
+	var exiting := is_finite(knockback_target_x)
+	if not exiting and not held_inward.is_empty():
+		inward_time_left -= delta
+		if inward_time_left <= 0.000001:
+			held_inward.clear()
+	var locked := exiting or control_lock_remaining > 0.0
 	control_lock_remaining = maxf(0.0, control_lock_remaining - delta)
 	if is_zero_approx(control_lock_remaining):
 		control_lock_remaining = 0.0
@@ -153,8 +211,9 @@ func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor() and not bounce_ascending and not knockback_active
 	var factors := _surface_multipliers() if on_floor else Vector2(jump_speed_multiplier, 1.0)
 	var target_speed := direction * movement_speed * factors.x
-	# A low ceiling can force an early landing. Still ease back into steering.
-	if recovering_steering:
+	if exiting:
+		velocity.x = _exit_speed(delta)
+	elif recovering_steering:
 		if not locked:
 			velocity.x = move_toward(velocity.x, target_speed, 20.0 * delta)
 			recovering_steering = not is_equal_approx(velocity.x, target_speed)
@@ -210,6 +269,8 @@ func _physics_process(delta: float) -> void:
 	global_position.z = initial_z
 	move_and_slide()
 	platform_on_leave = leave_mode
+	if exiting:
+		_check_knockback_exit(delta)
 	global_position.z = initial_z
 
 	if velocity.y <= 0.0:
@@ -289,6 +350,8 @@ func _handle_ladder(delta: float, direction: float) -> bool:
 
 
 func try_grab_vine(candidate: SwingingVine) -> void:
+	if is_finite(knockback_target_x):
+		return
 	if is_instance_valid(ladder) or is_instance_valid(vine) or is_on_floor() or vine_cooldown > 0.0:
 		return
 	vine = candidate
@@ -364,6 +427,8 @@ func _launch_from(platform: BouncePlatform) -> void:
 
 func respawn(destination: Vector3 = spawn_position) -> void:
 	_block_held_inputs()
+	held_inward.clear()
+	knockback_target_x = INF
 	knockback_active = false
 	recovering_steering = false
 	control_lock_remaining = 0.0

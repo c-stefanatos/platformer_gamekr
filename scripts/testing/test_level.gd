@@ -14,6 +14,10 @@ var safe_debug: CanvasLayer
 	$ForestCrossing/Spawn,
 	$MixedChallenge/Spawn,
 	$FinalArea/Spawn,
+	$RollingLogs/Spawn,
+	$FallingObjects/Spawn,
+	$RetractableSpikes/Spawn,
+	$SwingingHazards/Spawn,
 ]
 
 
@@ -33,6 +37,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo or event.is_command_or_control_pressed():
 		return
 	match event.keycode:
+		KEY_Y:
+			_teleport(12)
+		KEY_T:
+			_teleport(11)
+		KEY_B:
+			_teleport(10)
+		KEY_G:
+			_teleport(9)
 		KEY_H:
 			safe_debug.visible = not safe_debug.visible
 		KEY_0:

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/falling_object.gd" id="1_rock"]
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.47, 0.28, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Boulder"]
+material = SubResource("Stone")
+radius = 1.0
+height = 2.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Shade"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.055, 0.032, 0.02, 0.48)
+
+[sub_resource type="CylinderMesh" id="Circle"]
+material = SubResource("Shade")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.01
+
+[sub_resource type="BoxShape3D" id="Zone"]
+resource_local_to_scene = true
+size = Vector3(3.6, 6, 1.1)
+
+[node name="FallingObject" type="Node3D"]
+script = ExtResource("1_rock")
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+scale = Vector3(0.55, 0.55, 0.55)
+mesh = SubResource("Boulder")
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Circle")
+
+[node name="Detection" type="Area3D" parent="." groups=["respawn_hazards"]]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Detection"]
+position = Vector3(0, -3, 0)
+shape = SubResource("Zone")

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/swinging_hazard.gd" id="1_swing"]
+
+[sub_resource type="StandardMaterial3D" id="Hemp"]
+albedo_color = Color(0.39, 0.21, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="Cord"]
+material = SubResource("Hemp")
+top_radius = 0.047
+bottom_radius = 0.047
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.18, 0.2, 0.23, 1)
+roughness = 0.55
+
+[sub_resource type="SphereMesh" id="Sphere"]
+material = SubResource("Iron")
+radius = 1.0
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.43, 0.45, 0.49, 1)
+roughness = 0.4
+
+[node name="SwingingHazard" type="Node3D"]
+script = ExtResource("1_swing")
+
+[node name="Rope" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cord")
+
+[node name="Ball" type="Area3D" parent="."]
+collision_layer = 0
+monitorable = false
+
+[node name="Core" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("Sphere")
+
+[node name="Spikes" type="MultiMeshInstance3D" parent="Ball"]
+material_override = SubResource("Steel")
+
+[node name="Sweep" type="Area3D" parent="." groups=["respawn_hazards"]]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
