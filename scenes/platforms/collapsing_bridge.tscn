@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/collapsing_bridge.gd" id="1_bridge"]
+
+[sub_resource type="BoxShape3D" id="EntryShape"]
+resource_local_to_scene = true
+size = Vector3(9.96, 8, 4)
+
+[node name="CollapsingBridge" type="Node3D"]
+process_physics_priority = 2
+script = ExtResource("1_bridge")
+
+[node name="EntryZone" type="Area3D" parent="."]
+collision_layer = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EntryZone"]
+position = Vector3(0, 3.75, 0)
+shape = SubResource("EntryShape")
