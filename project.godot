@@ -14,6 +14,12 @@ config/name="Platformer Game"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+CoinManager="*res://scripts/collectibles/coin_manager.gd"
+CrystalManager="*res://scripts/collectibles/crystal_manager.gd"
+ScoreManager="*res://scripts/scoring/score_manager.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"

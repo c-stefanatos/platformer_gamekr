@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/collectibles/coin.gd" id="1_coin"]
+
+[sub_resource type="SphereShape3D" id="Pickup"]
+resource_local_to_scene = true
+radius = 0.275
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.71, 0.11, 1)
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Disc"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.16
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="Highlight"]
+albedo_color = Color(1, 0.93, 0.57, 1)
+
+[sub_resource type="BoxMesh" id="Stamp"]
+material = SubResource("Highlight")
+size = Vector3(0.32, 0.32, 0.19)
+
+[node name="Coin" type="Area3D"]
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_coin")
+
+[node name="Pickup" type="CollisionShape3D" parent="."]
+shape = SubResource("Pickup")
+
+[node name="Visual" type="Node3D" parent="."]
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="Disc" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Disc")
+material_override = SubResource("Metal")
+
+[node name="Stamp" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(0, 0, 0.785398)
+mesh = SubResource("Stamp")

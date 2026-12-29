@@ -21,6 +21,8 @@ func _ready() -> void:
 func show_game_over() -> void:
 	if visible:
 		return
+	get_node("/root/ScoreManager").discard_attempt()
+	get_node("/root/CrystalManager").clear_pending_crystals()
 	show()
 	get_tree().paused = true
 	set_process(true)

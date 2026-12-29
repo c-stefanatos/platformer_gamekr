@@ -11,3 +11,38 @@ offset_top = 20.0
 offset_right = 120.0
 offset_bottom = 48.0
 mouse_filter = 2
+
+[node name="Wallet" type="Label" parent="."]
+offset_left = 166.0
+offset_top = 18.0
+offset_right = 220.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.16, 0.1, 0.12, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 21
+text = "0"
+vertical_alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -282.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 48.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 22
+alignment = 2
+
+[node name="Score" type="Label" parent="Stats"]
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Score 0"
+
+[node name="Time" type="Label" parent="Stats"]
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Time 00:00"

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/collectibles/extra_life.gd" id="1_life"]
+
+[sub_resource type="SphereShape3D" id="Pickup"]
+resource_local_to_scene = true
+radius = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Ruby"]
+albedo_color = Color(0.96, 0.035, 0.105, 1)
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.18, 0.0, 0.01, 1)
+
+[node name="ExtraLife" type="Area3D"]
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_life")
+rotation_speed = 48.0
+floating_speed = 2.2
+floating_height = 0.1
+
+[node name="Pickup" type="CollisionShape3D" parent="."]
+shape = SubResource("Pickup")
+
+[node name="Visual" type="Node3D" parent="."]
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Heart" type="CSGPolygon3D" parent="Visual"]
+position = Vector3(0, 0, 0.13)
+polygon = PackedVector2Array(0, -0.46, 0.43, -0.015, 0.5, 0.14, 0.48, 0.29, 0.38, 0.4, 0.25, 0.44, 0.11, 0.4, 0, 0.29, -0.11, 0.4, -0.25, 0.44, -0.38, 0.4, -0.48, 0.29, -0.5, 0.14, -0.43, -0.015)
+depth = 0.26
+material = SubResource("Ruby")

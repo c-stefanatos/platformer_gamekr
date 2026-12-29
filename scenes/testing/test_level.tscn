@@ -21,6 +21,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/hazards/falling_object.tscn" id="19_rock"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/retractable_spikes.tscn" id="20_trap"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/extra_life.tscn" id="25_life"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/magic_crystal.tscn" id="26_crystal"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="24_coin"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/lunging_plant.tscn" id="23_plant"]
 [ext_resource type="PackedScene" path="res://scenes/platforms/collapsing_bridge.tscn" id="22_bridge"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/swinging_hazard.tscn" id="21_pendulum"]
@@ -79,6 +82,21 @@ scale = Vector3(3.25, 1, 1)
 position = Vector3(5.5, 0.4, 0)
 scale = Vector3(0.75, 2.2, 1)
 
+[node name="Gold1" parent="StartArea" instance=ExtResource("24_coin")]
+position = Vector3(1.4, 1.05, 0)
+
+[node name="Gold2" parent="StartArea" instance=ExtResource("24_coin")]
+position = Vector3(2.6, 1.05, 0)
+
+[node name="Gold3" parent="StartArea" instance=ExtResource("24_coin")]
+position = Vector3(3.7, 2.3, 0)
+
+[node name="Gold4" parent="StartArea" instance=ExtResource("24_coin")]
+position = Vector3(5.3, 3, 0)
+
+[node name="Gold5" parent="StartArea" instance=ExtResource("24_coin")]
+position = Vector3(6.9, 2.55, 0)
+
 [node name="MovingPlatforms" type="Node3D" parent="."]
 position = Vector3(9, 0, 0)
 
@@ -111,6 +129,15 @@ endpoint_wait_time = 0.65
 position = Vector3(15, -7.5, 0)
 zone_size = Vector3(20, 2, 6)
 
+[node name="Gold1" parent="MovingPlatforms" instance=ExtResource("24_coin")]
+position = Vector3(9, 2.25, 0)
+
+[node name="Gold2" parent="MovingPlatforms" instance=ExtResource("24_coin")]
+position = Vector3(15, 2.65, 0)
+
+[node name="Gold3" parent="MovingPlatforms" instance=ExtResource("24_coin")]
+position = Vector3(21, 2.4, 0)
+
 [node name="VerticalExploration" type="Node3D" parent="."]
 position = Vector3(34, 0, 0)
 
@@ -132,6 +159,29 @@ scale = Vector3(1.125, 1, 1)
 [node name="Ladder" parent="VerticalExploration" instance=ExtResource("11_ladder")]
 position = Vector3(7.5, 0.25, 0)
 ladder_height = 3.0
+
+[node name="UpperSpawn" type="Marker3D" parent="VerticalExploration"]
+position = Vector3(9.4, 4.25, 0)
+
+[node name="LedgeEmerald" parent="VerticalExploration" instance=ExtResource("24_coin")]
+position = Vector3(11.5, 4.2, 0)
+coin_type = 1
+value = 10
+world_id = "forest"
+collectible_id = "forest.test.ledge"
+custom_color = Color(0.06, 0.81, 0.47, 1)
+
+[node name="Gold1" parent="VerticalExploration" instance=ExtResource("24_coin")]
+position = Vector3(4, 2.15, 0)
+
+[node name="Gold2" parent="VerticalExploration" instance=ExtResource("24_coin")]
+position = Vector3(5.4, 4.7, 0)
+
+[node name="Gold3" parent="VerticalExploration" instance=ExtResource("24_coin")]
+position = Vector3(7.5, 1.35, 0)
+
+[node name="Gold4" parent="VerticalExploration" instance=ExtResource("24_coin")]
+position = Vector3(7.5, 2.75, 0)
 
 [node name="MudCrossing" type="Node3D" parent="."]
 position = Vector3(47, 0, 0)
@@ -166,6 +216,23 @@ scale = Vector3(0.75, 1, 1)
 position = Vector3(17, 0.6, 0)
 scale = Vector3(0.5, 3.4, 1)
 
+[node name="CanopyEmerald" parent="MudCrossing" instance=ExtResource("24_coin")]
+position = Vector3(8.5, 4.55, 0)
+coin_type = 1
+value = 10
+world_id = "forest"
+collectible_id = "forest.test.canopy"
+custom_color = Color(0.06, 0.81, 0.47, 1)
+
+[node name="Gold1" parent="MudCrossing" instance=ExtResource("24_coin")]
+position = Vector3(3.5, 3.8, 0)
+
+[node name="Gold2" parent="MudCrossing" instance=ExtResource("24_coin")]
+position = Vector3(8, 1.05, 0)
+
+[node name="Gold3" parent="MudCrossing" instance=ExtResource("24_coin")]
+position = Vector3(13.5, 3.8, 0)
+
 [node name="SpikeSection" type="Node3D" parent="."]
 position = Vector3(65, 0, 0)
 
@@ -195,6 +262,21 @@ scale = Vector3(1.375, 1, 1)
 position = Vector3(17.75, 1.3, 0)
 scale = Vector3(0.625, 1, 1)
 
+[node name="RestHeart" parent="SpikeSection" instance=ExtResource("25_life")]
+position = Vector3(20.5, 1.15, 0)
+
+[node name="Gold1" parent="SpikeSection" instance=ExtResource("24_coin")]
+position = Vector3(2.7, 2.55, 0)
+
+[node name="Gold2" parent="SpikeSection" instance=ExtResource("24_coin")]
+position = Vector3(4, 3, 0)
+
+[node name="Gold3" parent="SpikeSection" instance=ExtResource("24_coin")]
+position = Vector3(5.4, 2.4, 0)
+
+[node name="Gold4" parent="SpikeSection" instance=ExtResource("24_coin")]
+position = Vector3(13, 4, 0)
+
 [node name="UnstablePlatforms" type="Node3D" parent="."]
 position = Vector3(86, 0, 0)
 
@@ -222,6 +304,15 @@ fall_delay = 1.0
 [node name="Ravine" parent="UnstablePlatforms" instance=ExtResource("16_zone")]
 position = Vector3(10.5, -7.5, 0)
 zone_size = Vector3(15, 2, 6)
+
+[node name="Gold1" parent="UnstablePlatforms" instance=ExtResource("24_coin")]
+position = Vector3(6, 1.8, 0)
+
+[node name="Gold2" parent="UnstablePlatforms" instance=ExtResource("24_coin")]
+position = Vector3(10.5, 2.45, 0)
+
+[node name="Gold3" parent="UnstablePlatforms" instance=ExtResource("24_coin")]
+position = Vector3(15, 1.65, 0)
 
 [node name="ForestCrossing" type="Node3D" parent="."]
 position = Vector3(104, 0, 0)
@@ -262,6 +353,21 @@ momentum_multiplier = 1.6
 [node name="Gully" parent="ForestCrossing" instance=ExtResource("16_zone")]
 position = Vector3(26.75, -7.5, 0)
 zone_size = Vector3(17.5, 2, 6)
+
+[node name="Gold1" parent="ForestCrossing" instance=ExtResource("24_coin")]
+position = Vector3(8, 1.7, 0)
+
+[node name="Gold2" parent="ForestCrossing" instance=ExtResource("24_coin")]
+position = Vector3(20.3, 2.3, 0)
+
+[node name="Gold3" parent="ForestCrossing" instance=ExtResource("24_coin")]
+position = Vector3(24.6, 2.4, 0)
+
+[node name="Gold4" parent="ForestCrossing" instance=ExtResource("24_coin")]
+position = Vector3(29, 2.4, 0)
+
+[node name="Gold5" parent="ForestCrossing" instance=ExtResource("24_coin")]
+position = Vector3(33.2, 2.3, 0)
 
 [node name="MixedChallenge" type="Node3D" parent="."]
 position = Vector3(139.5, 0, 0)
@@ -311,6 +417,23 @@ scale = Vector3(0.875, 1, 1)
 position = Vector3(28.75, 1.35, 0)
 scale = Vector3(0.625, 1, 1)
 
+[node name="ShuttleEmerald" parent="MixedChallenge" instance=ExtResource("24_coin")]
+position = Vector3(21.8, 5.75, 0)
+coin_type = 1
+value = 10
+world_id = "forest"
+collectible_id = "forest.test.shuttle"
+custom_color = Color(0.06, 0.81, 0.47, 1)
+
+[node name="Gold1" parent="MixedChallenge" instance=ExtResource("24_coin")]
+position = Vector3(6, 4.85, 0)
+
+[node name="Gold2" parent="MixedChallenge" instance=ExtResource("24_coin")]
+position = Vector3(11, 4.1, 0)
+
+[node name="Gold3" parent="MixedChallenge" instance=ExtResource("24_coin")]
+position = Vector3(17.25, 4.35, 0)
+
 [node name="FinalArea" type="Node3D" parent="."]
 position = Vector3(163.5, 0, 0)
 
@@ -318,11 +441,21 @@ position = Vector3(163.5, 0, 0)
 position = Vector3(8, 1.25, 0)
 
 [node name="Meadow" parent="FinalArea" instance=ExtResource("3_platform")]
-position = Vector3(9.75, 0, 0)
-scale = Vector3(4.875, 1, 1)
+position = Vector3(7.25, 0, 0)
+scale = Vector3(3.625, 1, 1)
+
+[node name="HighBranch" parent="FinalArea" instance=ExtResource("3_platform")]
+position = Vector3(9, 2.7, 0)
+scale = Vector3(0.8, 1, 1)
+
+[node name="BranchHeart" parent="FinalArea" instance=ExtResource("25_life")]
+position = Vector3(9, 3.85, 0)
+
+[node name="Gold1" parent="FinalArea" instance=ExtResource("24_coin")]
+position = Vector3(6.5, 3.65, 0)
 
 [node name="RollingLogs" type="Node3D" parent="."]
-position = Vector3(183, 0, 0)
+position = Vector3(178, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="RollingLogs"]
 position = Vector3(-2, 1.25, 0)
@@ -342,15 +475,27 @@ initial_delay = 0.25
 spawn_interval = 9.0
 activation_distance = 31.0
 
+[node name="Gold1" parent="RollingLogs" instance=ExtResource("24_coin")]
+position = Vector3(1.8, 3, 0)
+
+[node name="Gold2" parent="RollingLogs" instance=ExtResource("24_coin")]
+position = Vector3(8, 1.95, 0)
+
+[node name="Gold3" parent="RollingLogs" instance=ExtResource("24_coin")]
+position = Vector3(14, 2.25, 0)
+
+[node name="Gold4" parent="RollingLogs" instance=ExtResource("24_coin")]
+position = Vector3(20, 1.9, 0)
+
 [node name="FallingObjects" type="Node3D" parent="."]
-position = Vector3(209, 0, 0)
+position = Vector3(204, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="FallingObjects"]
 position = Vector3(3, 1.25, 0)
 
 [node name="Trail" parent="FallingObjects" instance=ExtResource("3_platform")]
-position = Vector3(14, 0, 0)
-scale = Vector3(7, 1, 1)
+position = Vector3(10.5, 0, 0)
+scale = Vector3(5.25, 1, 1)
 
 [node name="FallingRock" parent="FallingObjects" instance=ExtResource("19_rock")]
 position = Vector3(7, 6, 0)
@@ -368,15 +513,28 @@ object_radius = 0.75
 initial_delay = 2.0
 interval = 6.0
 
+[node name="Stump" parent="FallingObjects" instance=ExtResource("3_platform")]
+position = Vector3(19, 0.55, 0)
+scale = Vector3(0.65, 3.2, 1)
+
+[node name="Gold1" parent="FallingObjects" instance=ExtResource("24_coin")]
+position = Vector3(4, 1.05, 0)
+
+[node name="Gold2" parent="FallingObjects" instance=ExtResource("24_coin")]
+position = Vector3(10.5, 1.05, 0)
+
+[node name="Gold3" parent="FallingObjects" instance=ExtResource("24_coin")]
+position = Vector3(19, 2.25, 0)
+
 [node name="RetractableSpikes" type="Node3D" parent="."]
-position = Vector3(237, 0, 0)
+position = Vector3(225, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="RetractableSpikes"]
 position = Vector3(2, 1.25, 0)
 
 [node name="Trail" parent="RetractableSpikes" instance=ExtResource("3_platform")]
-position = Vector3(10, 0, 0)
-scale = Vector3(5, 1, 1)
+position = Vector3(9, 0, 0)
+scale = Vector3(4.5, 1, 1)
 
 [node name="Periodic" parent="RetractableSpikes" instance=ExtResource("20_trap")]
 position = Vector3(6, 0.25, 0)
@@ -387,22 +545,31 @@ activation_mode = 1
 spike_count = 4
 trap_width = 2.4
 
+[node name="Gold1" parent="RetractableSpikes" instance=ExtResource("24_coin")]
+position = Vector3(6, 3, 0)
+
+[node name="Gold2" parent="RetractableSpikes" instance=ExtResource("24_coin")]
+position = Vector3(14, 3, 0)
+
 [node name="SwingingHazards" type="Node3D" parent="."]
-position = Vector3(257, 0, 0)
+position = Vector3(243, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="SwingingHazards"]
 position = Vector3(3, 1.25, 0)
 
 [node name="Clearing" parent="SwingingHazards" instance=ExtResource("3_platform")]
-position = Vector3(8, 0, 0)
-scale = Vector3(4, 1, 1)
+position = Vector3(7.5, 0, 0)
+scale = Vector3(3.75, 1, 1)
 
 [node name="Pendulum" parent="SwingingHazards" instance=ExtResource("21_pendulum")]
 position = Vector3(8, 6.15, 0)
 swing_period = 4.0
 
+[node name="Gold1" parent="SwingingHazards" instance=ExtResource("24_coin")]
+position = Vector3(12.7, 1.1, 0)
+
 [node name="CollapsingBridges" type="Node3D" parent="."]
-position = Vector3(273, 0, 0)
+position = Vector3(258, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="CollapsingBridges"]
 position = Vector3(2.5, 1.25, 0)
@@ -434,15 +601,35 @@ zone_size = Vector3(9.96, 2, 6)
 position = Vector3(34.42, 0, 0)
 scale = Vector3(1.75, 1, 1)
 
+[node name="BridgeEmerald" parent="CollapsingBridges" instance=ExtResource("24_coin")]
+position = Vector3(26, 3, 0)
+coin_type = 1
+value = 10
+world_id = "forest"
+collectible_id = "forest.test.bridge"
+custom_color = Color(0.06, 0.81, 0.47, 1)
+
+[node name="BankHeart" parent="CollapsingBridges" instance=ExtResource("25_life")]
+position = Vector3(34.5, 1.15, 0)
+
+[node name="Gold1" parent="CollapsingBridges" instance=ExtResource("24_coin")]
+position = Vector3(7, 1.1, 0)
+
+[node name="Gold2" parent="CollapsingBridges" instance=ExtResource("24_coin")]
+position = Vector3(10, 1.1, 0)
+
+[node name="Gold3" parent="CollapsingBridges" instance=ExtResource("24_coin")]
+position = Vector3(13, 1.1, 0)
+
 [node name="LungingPlant" type="Node3D" parent="."]
-position = Vector3(310.92, 0, 0)
+position = Vector3(295.92, 0, 0)
 
 [node name="Spawn" type="Marker3D" parent="LungingPlant"]
 position = Vector3(2, 1.25, 0)
 
 [node name="Clearing" parent="LungingPlant" instance=ExtResource("3_platform")]
-position = Vector3(8, 0, 0)
-scale = Vector3(4, 1, 1)
+position = Vector3(9.5, 0, 0)
+scale = Vector3(4.75, 1, 1)
 
 [node name="Plant" parent="LungingPlant" instance=ExtResource("23_plant")]
 position = Vector3(8, 0.25, 0)
@@ -452,6 +639,17 @@ warning_duration = 0.3
 lunge_duration = 0.4
 idle_height = 0.94
 head_radius = 0.43
+
+[node name="Gold1" parent="LungingPlant" instance=ExtResource("24_coin")]
+position = Vector3(14.2, 1.1, 0)
+
+[node name="CrystalLedge" parent="LungingPlant" instance=ExtResource("3_platform")]
+position = Vector3(20.75, 1.2, 0)
+scale = Vector3(0.875, 1, 1)
+
+[node name="ForestCrystal" parent="LungingPlant" instance=ExtResource("26_crystal")]
+position = Vector3(20.75, 2.6, 0)
+world_id = "forest"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1848319496]
 transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
